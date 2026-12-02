@@ -28,7 +28,7 @@ window.PROJECTS = [
     highlightsTitle: '7-lesson syllabus',
     highlights: [
       'Sight rays, 3D directions, and vanishing points',
-      'Right angles, true cubes, and the station point semicircle',
+      'Right angles, true cubes, and the station point',
       'Measuring exact distances in depth',
       'Fast construction shortcuts and proportional rhythms',
       'Circles, ellipses, cylinders, and vaulted arches',

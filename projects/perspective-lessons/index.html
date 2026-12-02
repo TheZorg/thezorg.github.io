@@ -485,7 +485,6 @@ function initApp() {
   }
 
   function renderLessonView(panel, lesson) {
-    const passed = !!progress.checksPassed[lesson.id];
     panel.innerHTML = `
       <div class="space-y-10">
         <div id="anim-mount" class="min-w-0"></div>
@@ -505,23 +504,9 @@ function initApp() {
             .join('')}
         </article>
 
-        <div class="max-w-2xl pt-6 border-t border-[var(--border)] space-y-3">
-          <div class="text-xs font-medium uppercase tracking-wide text-[var(--muted-foreground)]">Check your understanding</div>
-          <p class="text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(lesson.check.question)}</p>
-          <div class="space-y-2" id="quiz-options">
-            ${lesson.check.options
-              .map(
-                (opt, idx) => `
-              <button type="button" data-opt="${idx}" class="w-full text-left px-3.5 py-2.5 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-sm text-[var(--foreground)] transition cursor-pointer">
-                <span class="font-mono text-xs text-[var(--muted-foreground)] mr-2">${String.fromCharCode(65 + idx)}.</span>${escapeHtml(opt)}
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-          <p id="quiz-feedback" class="${passed ? 'block' : 'hidden'} text-sm text-[var(--muted-foreground)] leading-relaxed pt-1">
-            ${escapeHtml(lesson.check.explanation)}
-          </p>
+        <div class="max-w-2xl pt-4 flex flex-wrap items-center gap-6 text-sm">
+          <button type="button" data-goto-tab="explore" class="text-[var(--foreground)] font-medium hover:underline cursor-pointer">Explore interactively →</button>
+          <button type="button" data-goto-tab="exercise" class="text-[var(--foreground)] font-medium hover:underline cursor-pointer">Go to drawing exercise →</button>
         </div>
       </div>
     `;
@@ -532,21 +517,10 @@ function initApp() {
       activeCleanup = animFn(animMount);
     }
 
-    panel.querySelectorAll('[data-opt]').forEach((btn) => {
+    panel.querySelectorAll('[data-goto-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const chosen = Number(btn.getAttribute('data-opt'));
-        const ok = chosen === lesson.check.correctIndex;
-        const fb = panel.querySelector('#quiz-feedback');
-        panel.querySelectorAll('[data-opt]').forEach((b) => {
-          b.style.borderColor = 'var(--border)';
-        });
-        btn.style.borderColor = ok ? 'var(--success)' : 'var(--warning)';
-        fb.classList.remove('hidden');
-        fb.textContent = (ok ? 'Correct. ' : 'Not quite. ') + lesson.check.explanation;
-        if (ok) {
-          progress.checksPassed[lesson.id] = true;
-          saveProgress(progress);
-        }
+        selectTab(btn.getAttribute('data-goto-tab'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
   }
@@ -656,19 +630,6 @@ const LESSONS = [
           'Every family of parallel planes has its own vanishing line, formed by all directions lying flat inside those planes. The horizon is simply the vanishing line of the level ground plane. If you add a second rotated building on the same ground, its edges create a new pair of vanishing points on that same horizon. If a roof or ramp slopes upward, its rising edges point above the ground plane, so their vanishing point sits directly above the vanishing point of the wall underneath.',
       },
     ],
-    check: {
-      question:
-        'A level courtyard contains two rectangular buildings rotated at different angles to each other, plus a diagonal stone path and a sloped timber awning. How many vanishing points are active in this drawing?',
-      options: [
-        'Two, because the buildings sit on level ground.',
-        'At least six: two for each building, one for the diagonal path, and one above the horizon for the sloped awning.',
-        'Three, because three-point perspective is the maximum on a flat page.',
-        'One for every object, so four in total.',
-      ],
-      correctIndex: 1,
-      explanation:
-        'Each distinct 3D direction that is not parallel to the picture plane produces its own vanishing point. Two differently rotated buildings give four horizontal directions, the diagonal path adds a fifth on the horizon, and the sloped awning adds an elevated vanishing point above the horizon.',
-    },
     stretchGoals: [
       'Draw a courtyard with three rectangular blocks rotated at three different angles on one ground plane, keeping all six horizontal vanishing points on a single horizon line.',
       'Add a descending flight of steps to one block by placing a second auxiliary vanishing point directly below the base wall vanishing point.',
@@ -685,39 +646,26 @@ const LESSONS = [
     slug: 'right-angles-and-cubes',
     number: '2',
     shortTitle: 'Right Angles',
-    title: 'Right angles, true cubes, and the station point semicircle',
+    title: 'Right angles, true cubes, and the station point',
     intro:
-      'Choosing two vanishing points at random on the horizon almost never produces a ninety-degree corner. If the two points sit too close together, boxes look pinched; if they sit too far apart, cubes stretch into rhombuses. A simple semicircle through the station point fixes this completely.',
+      'Choosing two vanishing points at random on the horizon almost never produces a ninety-degree corner. To know whether two vanishing points truly sit at a right angle in 3D space, you have to know where your eye is standing relative to the picture plane.',
     notes: [
       {
-        heading: 'The ninety-degree rule at the station point',
+        heading: 'What the station point is and where it sits in 3D',
         body:
-          'Because the ray from your eye to a vanishing point runs parallel to the 3D edges going to that point, the angle between two directions in 3D space is identical to the angle between their rays at your eye. To draw a true right-angle corner on level ground, fold the station point down onto the page below the center of vision. Any two horizontal vanishing points form a true 90-degree corner if and only if the lines from those two points meet at a right angle at the station point.',
+          'The station point (SP) is simply the exact position in 3D space where the viewer’s eye stands. The name comes from surveying and architectural drafting, where the fixed spot you observe from is called your station. In 3D space, the station point is not below the picture plane or underground. It sits straight out in front of the glass on the viewer’s side, directly opposite the center of vision (CV), looking forward through the glass into the 3D scene behind it.',
       },
       {
-        heading: 'Thales semicircle as a visual check',
+        heading: 'Why we draw the station point below the horizon on paper',
         body:
-          'A classic theorem of geometry states that any point on a semicircle forms a right angle with the two ends of its diameter. Place a semicircle whose diameter connects your left and right vanishing points. If the semicircle passes through the station point, the corner is a true 90-degree angle. If the station point sits inside the semicircle, the corner is wider than 90 degrees; if outside, it is narrower.',
+          'Because a sheet of paper is flat, you cannot place a pencil out in mid-air in front of the page to measure the angle between two sight rays leaving your eye. To solve this, imagine the flat horizontal eye-level plane that passes through your eye and cuts across the glass along the horizon line. Now hinge that horizontal plane 90 degrees downward along the horizon line until it lies flat against the front of the drawing sheet. Every point on the horizon stays fixed on the hinge, while your eye swings downward and lands directly below CV at the same viewing distance. Because folding a flat sheet never distorts lengths or angles inside it, the rays drawn on the page between the folded-down station point and the horizon keep the exact same 90-degree angle they have in 3D.',
       },
       {
-        heading: 'Finding a true square with the 45-degree bisector',
+        heading: 'Thales’ semicircle and the 45-degree diagonal',
         body:
-          'Knowing the directions of two perpendicular edges only draws a rectangle, not yet a square. Because the diagonal of a square cuts its 90-degree corner exactly in half, draw a line from the station point bisecting the right angle into two 45-degree halves. Where that bisector meets the horizon is the diagonal vanishing point. Any line drawn from a front corner to that point cuts an exact perspective square.',
+          'Once the station point is folded flat onto the paper, any two horizontal vanishing points form a true 90-degree corner if and only if the lines connecting them to SP meet at a right angle. Geometrically, this means a semicircle whose diameter links VP-Left and VP-Right must pass directly through SP. To turn a right-angle rectangle into a true square, bisect that 90-degree angle at SP into two 45-degree halves; where the bisector meets the horizon is the diagonal vanishing point (VP-45°), which cuts an exact square footprint.',
       },
     ],
-    check: {
-      question:
-        'You place two vanishing points on the horizon and find that the lines from them meet at 65 degrees at the station point instead of 90 degrees. What happens to a box drawn to those two points?',
-      options: [
-        'It stays a true cube, only seen from farther away.',
-        'Its footprint is no longer rectangular; it shears into a diamond or rhombus.',
-        'Only its vertical edges become distorted.',
-        'Its height doubles while its base remains square.',
-      ],
-      correctIndex: 1,
-      explanation:
-        'The angle at the station point equals the actual 3D angle between the two horizontal edge directions. A 65-degree angle at the station point constructs a 65-degree corner in space, not a right angle.',
-    },
     stretchGoals: [
       'Construct two interlocking cubes on the same ground plane, with the second cube rotated 45 degrees so its side edges use the first cube’s diagonal vanishing point.',
       'Tilt the picture plane downward to look over a rooftop, locate the third vertical vanishing point below the horizon, and check that the three altitudes of the vanishing-point triangle cross at the center of vision.',
@@ -754,19 +702,6 @@ const LESSONS = [
           'Because the compass kept the distance from the vanishing point to the station point equal to the distance from the vanishing point to the measuring point, those three points form an isosceles triangle. That triangle mirrors a matching isosceles triangle on the ground plane, swinging each true segment from the flat measuring line cleanly onto the receding wall edge. Heights work even more simply: measure true vertical height on a vertical pole touching the picture plane, then carry that height back along a line toward the vanishing point.',
       },
     ],
-    check: {
-      question:
-        'How do you locate the measuring point for a horizontal receding line whose vanishing point sits on the horizon?',
-      options: [
-        'Place it halfway between the vanishing point and the center of vision.',
-        'Place a compass at the vanishing point, measure to the station point, and swing that radius onto the horizon.',
-        'Mirror the vanishing point symmetrically across the center of vision.',
-        'Drop a perpendicular straight down from the vanishing point to the ground line.',
-      ],
-      correctIndex: 1,
-      explanation:
-        'Swinging the distance from the vanishing point to the station point onto the horizon creates the isosceles triangle that transfers equal lengths from the measuring line onto the receding line.',
-    },
     stretchGoals: [
       'Construct a facade with an uneven classical bay rhythm—such as 1, 2, 1, 2 units—using a single measuring line and measuring point.',
       'Build a flight of four terrace steps rising toward the horizon by combining ground-line depth measurement with vertical height ticks on the front pole.',
@@ -803,19 +738,6 @@ const LESSONS = [
           'To divide a receding wall into three, five, or seven equal parts, draw a horizontal line parallel to the horizon from the near corner and mark off equal segments with a ruler. Connect the last ruler mark through the far corner of the wall until it hits the horizon; that temporary transfer point projects every ruler mark straight onto the wall in exact proportion. To tile an entire square courtyard floor, lay down receding lanes, draw one diagonal across the first calibrated square, and draw horizontal lines through every lane crossing.',
       },
     ],
-    check: {
-      question:
-        'In the fencepost duplication construction, where must the diagonal ray from the top of Post 1 pass in order to locate the base of Post 3?',
-      options: [
-        'Through the top of Post 2.',
-        'Through the bottom of Post 2.',
-        'Through the exact midpoint of Post 2.',
-        'Through the center of vision on the horizon.',
-      ],
-      correctIndex: 2,
-      explanation:
-        'Passing through the exact midpoint of Post 2 creates congruent triangles in perspective between Bay 1 and Bay 2, landing on the bottom rail at the exact equal spacing for Post 3.',
-    },
     stretchGoals: [
       'Use the parallel ruler trick to lay out an asymmetric facade rhythm (1 : 2 : 1 for a central doorway flanked by two narrow windows) on a sharply receding wall.',
       'Combine the fencepost method with a sloped auxiliary vanishing point to duplicate equally spaced stairs or lampposts climbing a hill.',
@@ -852,19 +774,6 @@ const LESSONS = [
           'Every ellipse has a long major axis and a short minor axis meeting at a right angle. In perspective, the minor axis of a circular face always aligns with the cylinder’s central axle—the line perpendicular to the circle’s plane—pointing toward that axle’s vanishing point. For a vertical column, the minor axis is vertical and the major axis is horizontal. For a wheel on a horizontal axle receding to the right, the minor axis tilts along that receding axle, and the major axis tilts perpendicular to it.',
       },
     ],
-    check: {
-      question:
-        'A horizontal cylindrical wheel sits on an axle receding toward a vanishing point on the right side of the horizon. How should the ellipse’s minor axis be oriented?',
-      options: [
-        'Straight vertical on the page.',
-        'Straight horizontal on the page.',
-        'Aligned directly along the receding axle toward its vanishing point.',
-        'Tilted 45 degrees away from the axle.',
-      ],
-      correctIndex: 2,
-      explanation:
-        'The minor axis of a circle in perspective always aligns with the 3D normal (axle) of the circle’s plane, and the major axis sits perpendicular to that axle.',
-    },
     stretchGoals: [
       'Construct a receding row of three Roman arches of equal width by combining the fencepost shortcut with the 8-point inscribed semicircle.',
       'Draw a tilted mug or open cylindrical lantern resting on its side, aligning both circular rims to the same receding central axle.',
@@ -901,19 +810,6 @@ const LESSONS = [
           'Keeping important subjects—especially spheres, faces, and foreground cubes—inside a 60-degree cone around the center of vision keeps proportions natural and calm. You can still use a wider frame intentionally when you want energetic leading lines along peripheral walls, eaves, or streets, as long as the main subject sits comfortably near the center.',
       },
     ],
-    check: {
-      question:
-        'Why does a perfectly round 3D sphere near the far corner of a wide-angle rectilinear drawing project as an elongated oval?',
-      options: [
-        'Because the horizon line was placed too high.',
-        'Because the visual cone from the eye to that sphere intersects the flat picture plane at a steep oblique angle.',
-        'Because spheres only stay circular in one-point perspective.',
-        'Because the station point was placed too far away from the picture plane.',
-      ],
-      correctIndex: 1,
-      explanation:
-        'A circular cone sliced straight across produces a circle, but sliced at a steep oblique angle by a flat plane produces an elongated ellipse. Moving the station point closer makes peripheral angles steeper.',
-    },
     stretchGoals: [
       'Draw the same simple architectural street twice—once with a narrow viewing cone (vanishing points far off the page) and once with a wide cone—keeping the central tower the exact same height in both drawings.',
       'Place a grid of nine identical cubes across a wide frame and mark the boundary of the 60-degree cone to observe exactly where corner cubes start looking stretched.',
@@ -950,19 +846,6 @@ const LESSONS = [
           'When you map the hemisphere onto the page using stereographic projection, every straight line in 3D space projects into an exact circular arc connecting two opposite points on the bounding circle, and local angles remain faithful so spheres near the edge stay round instead of stretching into eggs. Straight radial depth lines converge cleanly into the center vanishing point, allowing you to construct full domes, plazas, and cityscapes with a compass.',
       },
     ],
-    check: {
-      question:
-        'In a vertical 4-point cylindrical panorama (a cylinder wrapping left-to-right around the viewer), which 3D lines stay straight and which curve?',
-      options: [
-        'Horizontal lines stay straight and vertical lines curve.',
-        'Vertical lines stay straight and horizontal lines curve between opposite vanishing points on the horizon.',
-        'All lines stay straight, just closer together.',
-        'Both vertical and horizontal lines become circular arcs.',
-      ],
-      correctIndex: 1,
-      explanation:
-        'Because the cylinder is straight along its vertical axis and curved horizontally, vertical edges stay straight while horizontal edges curve smoothly between left and right vanishing points 180 degrees apart.',
-    },
     stretchGoals: [
       'Construct a vertical 4-point panorama of a long bridge or street block showing both ends of the street curving to opposite vanishing points on the horizon.',
       'Draft a horizontal 4-point view of a tall tower seen from close to its base, letting its vertical corners bow gently from a nadir point below to a zenith point overhead.',
@@ -2668,46 +2551,46 @@ function drawSetSquareSnap(ctx, spX, spY, uL, uR, size, color, palette, alpha) {
 function mountAnimation(container) {
   const steps = [
     {
-      title: 'Horizon, Center of Vision, and Station Point',
+      title: 'Where the station point stands in 3D',
       caption:
-        'Draw the horizon line and mark the center of vision (CV). Drop a perpendicular line to place the folded-down station point (SP).',
-      durationMs: 2200,
-      pauseMs: 1100,
+        'The station point (SP) is simply where your eye stands in 3D space, straight out in front of the glass picture plane looking into the scene behind it. Two perpendicular sight rays from your eye lie flat in the horizontal eye-level plane and meet the horizon at VP-Left and VP-Right.',
+      durationMs: 1700,
     },
     {
-      title: 'Choose VP-Left and Draw Its Sight Ray',
+      title: 'Fold the eye-level plane flat onto the paper',
       caption:
-        'Choose a left vanishing point (VP-Left) on the horizon and connect it to the station point.',
+        'Because paper is flat, we hinge that horizontal eye-level plane 90° downward along the horizon line until it lies flat on the page. Folding a flat sheet keeps every length and angle unchanged, so SP lands below CV while preserving the exact 90° angle.',
       durationMs: 2100,
-      pauseMs: 1100,
     },
     {
-      title: 'Construct a 90° Angle to Find VP-Right',
+      title: 'Choose VP-Left and draw its sight ray',
       caption:
-        'Draw a line perpendicular to the first ray at the station point. Where it meets the horizon is the orthogonal vanishing point, VP-Right.',
-      durationMs: 2500,
-      pauseMs: 1300,
+        'Now working flat on the paper, choose a left vanishing point (VP-Left) on the horizon and connect it to the folded-down station point (SP).',
+      durationMs: 1350,
     },
     {
-      title: 'Verify with Thales’ Semicircle',
+      title: 'Construct a 90° angle to find VP-Right',
       caption:
-        'Draw a semicircle with diameter from VP-Left to VP-Right centered at their midpoint (M). Because it passes through SP, the angle between the two rays is 90°.',
-      durationMs: 2600,
-      pauseMs: 1400,
+        'Draw a line perpendicular to the first ray at the station point. Where it meets the horizon is the matching right-angle vanishing point, VP-Right.',
+      durationMs: 1500,
     },
     {
-      title: 'Bisect the Right Angle to Find VP-45°',
+      title: 'Verify with Thales’ semicircle',
       caption:
-        'Bisect the 90° angle at the station point into two 45° angles. Extending this bisector to the horizon locates the diagonal vanishing point, VP-45°.',
-      durationMs: 2500,
-      pauseMs: 1300,
+        'Draw a semicircle with diameter from VP-Left to VP-Right centered at their midpoint (M). Because the semicircle passes through SP, the angle between the two rays is guaranteed to be 90°.',
+      durationMs: 1600,
     },
     {
-      title: 'Cut a Square Base and Raise the Cube',
+      title: 'Bisect the right angle to find VP-45°',
       caption:
-        'Draw two ground edges toward VP-Left and VP-Right, and use a diagonal toward VP-45° to determine the square base. Raise the vertical edges from the four corners to complete the cube.',
-      durationMs: 3200,
-      pauseMs: 1600,
+        'Bisect the 90° angle at the station point into two 45° halves. Extending this bisector to the horizon locates the diagonal vanishing point, VP-45°.',
+      durationMs: 1500,
+    },
+    {
+      title: 'Cut a square base and raise the cube',
+      caption:
+        'Draw two ground edges toward VP-Left and VP-Right, and slice across with a diagonal toward VP-45° to cut a true square base. Raise the vertical edges from all four corners to complete the cube.',
+      durationMs: 1850,
     },
   ];
 
@@ -2741,6 +2624,279 @@ function mountAnimation(container) {
     Dt: { x: cubeX0 + cubeS * (eL.x + eR.x), y: cubeS, z: cubeZ0 + cubeS * (eL.z + eR.z) },
   };
 
+  function render3DHinge(ctx, width, height, palette, stepIdx, rawP, geom) {
+    const { cBlue, cAmber, cCyan, cHorizon, cInk, hlY, R, D, midX, cv } = geom;
+    const cvXRel = cv.x - midX; // negative offset of CV from midX
+    const vpLXRel = -R;
+    const vpRXRel = R;
+
+    // Fold angle theta: 0 = horizontal sticking out in front (+Z), PI/2 = folded flat down onto glass (-Y)
+    const foldP = stepIdx === 0 ? 0 : easeInOutCubic(subProgress(rawP, 0.04, 0.62));
+    const flatP = stepIdx === 0 ? 0 : easeInOutCubic(subProgress(rawP, 0.62, 1.0));
+    const theta = foldP * (Math.PI * 0.5);
+
+    // Smooth camera orbit from 3/4 oblique 3D view (flatP = 0) to flat straight-on page (flatP = 1)
+    const yaw = ((-34 * Math.PI) / 180) * (1 - flatP);
+    const pitch = ((22 * Math.PI) / 180) * (1 - flatP);
+    const scale = 0.66 + 0.34 * flatP;
+    const originX = (width * 0.53) * (1 - flatP) + midX * flatP;
+    const originY = (height * 0.45) * (1 - flatP) + hlY * flatP;
+
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), spPitch = Math.sin(pitch);
+
+    // 3D -> 2D projection where +X right, +Y up, +Z out toward viewer (in front of glass)
+    const p3 = (x, y, z) => {
+      // Rotate around Y (yaw)
+      const x1 = x * cy + z * sy;
+      const z1 = -x * sy + z * cy;
+      // Rotate around X (pitch: positive looks down from slightly above)
+      const y2 = y * cp - z1 * spPitch;
+      const z2 = y * spPitch + z1 * cp;
+      // Gentle perspective foreshortening that fades cleanly to pure orthographic at flatP = 1
+      const persp = 1 / (1 - (z2 / 900) * (1 - flatP));
+      return {
+        x: originX + x1 * scale * persp,
+        y: originY - y2 * scale * persp,
+      };
+    };
+
+    const sceneFade = 1 - flatP;
+    const introP = stepIdx === 0 ? easeOutCubic(subProgress(rawP, 0.0, 0.55)) : 1;
+    const raysP = stepIdx === 0 ? easeOutCubic(subProgress(rawP, 0.35, 0.95)) : 1;
+
+    // 1. Faint 3D scene behind the glass (z < 0) so viewer immediately sees front vs. back
+    if (sceneFade > 0.02 && introP > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = sceneFade * introP * 0.42;
+      const gY = -D * 0.62;
+      const zNear = -18, zFar = -175;
+      const xSpan = R * 0.95;
+      ctx.strokeStyle = palette.muted;
+      ctx.lineWidth = 1;
+      for (let i = -3; i <= 3; i++) {
+        const gx = (i / 3) * xSpan;
+        const a = p3(gx, gY, zNear);
+        const b = p3(gx, gY, zFar);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      for (let j = 0; j <= 3; j++) {
+        const gz = zNear + (j / 3) * (zFar - zNear);
+        const a = p3(-xSpan, gY, gz);
+        const b = p3(xSpan, gY, gz);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      // Small reference cube sitting behind the glass
+      const bs = 44;
+      const bx = 26, bz = -95;
+      const bVerts = [
+        [bx, gY, bz], [bx + bs, gY, bz], [bx + bs, gY, bz - bs], [bx, gY, bz - bs],
+        [bx, gY + bs, bz], [bx + bs, gY + bs, bz], [bx + bs, gY + bs, bz - bs], [bx, gY + bs, bz - bs],
+      ].map(([x, y, z]) => p3(x, y, z));
+      const bEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      ctx.strokeStyle = cInk;
+      ctx.lineWidth = 1.25;
+      for (const [u, v] of bEdges) {
+        ctx.beginPath(); ctx.moveTo(bVerts[u].x, bVerts[u].y); ctx.lineTo(bVerts[v].x, bVerts[v].y); ctx.stroke();
+      }
+      const lblPt = p3(bx + bs * 0.5, gY + bs + 18, bz - bs * 0.5);
+      ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'center';
+      ctx.fillText('3D scene behind glass', lblPt.x, lblPt.y);
+      ctx.restore();
+    }
+
+    // 2. Upright Picture Plane (glass window at z = 0)
+    const ppW = R + 28;
+    const ppTop = Math.max(hlY - 12, 46);
+    const ppBot = D + 42;
+    const ppTL = p3(-ppW, ppTop, 0);
+    const ppTR = p3(ppW, ppTop, 0);
+    const ppBR = p3(ppW, -ppBot, 0);
+    const ppBL = p3(-ppW, -ppBot, 0);
+
+    ctx.save();
+    ctx.globalAlpha = introP * (1 - flatP * 0.92);
+    ctx.beginPath();
+    ctx.moveTo(ppTL.x, ppTL.y); ctx.lineTo(ppTR.x, ppTR.y);
+    ctx.lineTo(ppBR.x, ppBR.y); ctx.lineTo(ppBL.x, ppBL.y);
+    ctx.closePath();
+    ctx.fillStyle = palette.isLight ? 'rgba(37, 99, 235, 0.055)' : 'rgba(96, 165, 250, 0.075)';
+    ctx.fill();
+    ctx.strokeStyle = palette.border;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (sceneFade > 0.15) {
+      ctx.globalAlpha = sceneFade * introP * 0.9;
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'left';
+      ctx.fillText('Picture plane (glass)', ppTL.x + 8, ppTL.y - 8);
+    }
+    ctx.restore();
+
+    // 3. Horizon Line (the HINGE at y = 0, z = 0)
+    const hLeft = p3(-ppW, 0, 0);
+    const hRight = p3(ppW, 0, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.setLineDash([8, 5]);
+    ctx.moveTo(hLeft.x, hLeft.y);
+    ctx.lineTo(hRight.x, hRight.y);
+    ctx.strokeStyle = cHorizon;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    drawHorizonTag(ctx, hRight.x - 4, hRight.y + 17, 'Horizon', cHorizon, palette, introP, {
+      align: 'right',
+    });
+
+    // 4. Hinged Eye-Level Plane: rotates around y = 0, z = 0 by angle theta (0 -> PI/2)
+    const foldPt = (x, zDist) => p3(x, -zDist * Math.sin(theta), zDist * Math.cos(theta));
+    const flTL = p3(vpLXRel - 14, 0, 0);
+    const flTR = p3(vpRXRel + 14, 0, 0);
+    const flBR = foldPt(vpRXRel + 14, D + 14);
+    const flBL = foldPt(vpLXRel - 14, D + 14);
+
+    if (introP > 0.15) {
+      const planeAlpha = easeOutCubic(subProgress(introP, 0.15, 0.85)) * (1 - flatP * 0.72);
+      ctx.save();
+      ctx.globalAlpha = planeAlpha;
+      ctx.beginPath();
+      ctx.moveTo(flTL.x, flTL.y); ctx.lineTo(flTR.x, flTR.y);
+      ctx.lineTo(flBR.x, flBR.y); ctx.lineTo(flBL.x, flBL.y);
+      ctx.closePath();
+      ctx.fillStyle = cCyan;
+      ctx.globalAlpha = planeAlpha * (palette.isLight ? 0.09 : 0.12);
+      ctx.fill();
+      ctx.globalAlpha = planeAlpha * 0.55;
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+
+      if (sceneFade > 0.2) {
+        const epLbl = foldPt(vpRXRel - 18, D * 0.72);
+        ctx.save();
+        ctx.globalAlpha = sceneFade * planeAlpha * 0.85;
+        ctx.font = '500 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = cCyan;
+        ctx.textAlign = 'right';
+        ctx.fillText(foldP > 0.15 ? 'Eye-level plane (folding 90°)' : 'Horizontal eye-level plane', epLbl.x, epLbl.y + 4);
+        ctx.restore();
+      }
+    }
+
+    // 5. Quarter-circle hinge arc tracing SP swinging from front (+Z) down to below CV (-Y)
+    if (stepIdx === 1 && foldP > 0.02 && sceneFade > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = sceneFade * 0.85;
+      ctx.beginPath();
+      const stepsArc = 28;
+      for (let i = 0; i <= stepsArc; i++) {
+        const a = (i / stepsArc) * theta;
+        const pt = p3(cvXRel, -D * Math.sin(a), D * Math.cos(a));
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+
+      // Ghost of original 3D eye position sticking out in front of the glass
+      const spOrig = p3(cvXRel, 0, D);
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(spOrig.x, spOrig.y, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = cCyan;
+      ctx.globalAlpha = sceneFade * 0.5;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Key points on the hinge & folded plane
+    const cvPt = p3(cvXRel, 0, 0);
+    const spPt = foldPt(cvXRel, D);
+    const vpLPt = p3(vpLXRel, 0, 0);
+    const vpRPt = p3(vpRXRel, 0, 0);
+
+    // Line of sight (CV -> SP)
+    if (introP > 0.25) {
+      const losP = easeOutCubic(subProgress(introP, 0.25, 0.9));
+      drawAnimatedLine(ctx, cvPt.x, cvPt.y, spPt.x, spPt.y, losP, cCyan, {
+        width: 1.8,
+        dash: [5, 4],
+        showNib: false,
+      });
+    }
+
+    // Two 90° sight rays from SP to VP-Left and VP-Right (fading slightly at end of Step 2 so Step 3 draws VP-Left cleanly)
+    const rayKeep = stepIdx === 0 ? raysP : 1 - flatP * 0.72;
+    if (rayKeep > 0.02) {
+      drawAnimatedLine(ctx, spPt.x, spPt.y, vpLPt.x, vpLPt.y, stepIdx === 0 ? raysP : 1, cBlue, {
+        width: 1.9,
+        alpha: rayKeep,
+        showNib: false,
+      });
+      drawAnimatedLine(ctx, spPt.x, spPt.y, vpRPt.x, vpRPt.y, stepIdx === 0 ? raysP : 1, cAmber, {
+        width: 1.9,
+        alpha: rayKeep,
+        showNib: false,
+      });
+
+      // Exact 3D right-angle square at SP inside the eye-level plane
+      if (raysP > 0.45) {
+        const sqA = (stepIdx === 0 ? easeOutCubic(subProgress(raysP, 0.45, 0.9)) : 1) * rayKeep;
+        const sqSize = 18;
+        const dxL = vpLXRel - cvXRel, dzL = -D;
+        const lenL3 = Math.hypot(dxL, dzL);
+        const dxR = vpRXRel - cvXRel, dzR = -D;
+        const lenR3 = Math.hypot(dxR, dzR);
+        const uLx = (dxL / lenL3) * sqSize, uLz = (dzL / lenL3) * sqSize;
+        const uRx = (dxR / lenR3) * sqSize, uRz = (dzR / lenR3) * sqSize;
+
+        const q1 = foldPt(cvXRel + uLx, D + uLz);
+        const q2 = foldPt(cvXRel + uLx + uRx, D + uLz + uRz);
+        const q3 = foldPt(cvXRel + uRx, D + uRz);
+        ctx.save();
+        ctx.globalAlpha = sqA;
+        ctx.beginPath();
+        ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y); ctx.lineTo(q3.x, q3.y);
+        ctx.strokeStyle = cAmber;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = cAmber;
+        ctx.textAlign = 'center';
+        const qLbl = foldPt(cvXRel + (uLx + uRx) * 1.45, D + (uLz + uRz) * 1.45);
+        ctx.fillText('90°', qLbl.x, qLbl.y + 4);
+        ctx.restore();
+      }
+    }
+
+    // Markers & labels
+    drawAnimatedDot(ctx, cvPt.x, cvPt.y, null, cCyan, palette, introP);
+    drawHorizonTag(ctx, cvPt.x - 4, cvPt.y - 19, 'CV', cCyan, palette, introP, { align: 'center' });
+
+    if (rayKeep > 0.15) {
+      drawAnimatedDot(ctx, vpLPt.x, vpLPt.y, null, cBlue, palette, rayKeep);
+      drawHorizonTag(ctx, vpLPt.x, vpLPt.y - 19, 'VP-Left', cBlue, palette, rayKeep, { align: 'center' });
+      drawAnimatedDot(ctx, vpRPt.x, vpRPt.y, null, cAmber, palette, rayKeep);
+      drawHorizonTag(ctx, vpRPt.x, vpRPt.y - 19, 'VP-Right', cAmber, palette, rayKeep, { align: 'center' });
+    }
+
+    // Station Point (viewer's eye)
+    drawAnimatedDot(ctx, spPt.x, spPt.y, null, cCyan, palette, introP);
+    const spLabel = flatP > 0.75 ? 'SP' : foldP > 0.45 ? 'SP (folded flat)' : 'SP (your eye)';
+    drawHorizonTag(ctx, spPt.x - 10, spPt.y + 18, spLabel, cCyan, palette, introP, { align: 'right' });
+  }
+
   function render(ctx, width, height, palette, stepIdx, _easedP, rawP) {
     const cBlue = safeHex(palette.accent1, palette.isLight ? '#2563eb' : '#60a5fa');
     const cAmber = safeHex(palette.accent2, palette.isLight ? '#d97706' : '#fbbf24');
@@ -2750,7 +2906,7 @@ function mountAnimation(container) {
     const cHorizon = safeHex(palette.horizon, palette.isLight ? '#b45309' : '#f59e0b');
     const cInk = safeHex(palette.ink, palette.isLight ? '#17191e' : '#f3f4f6');
 
-    const hlY = Math.round(height * 0.215); // ~69px
+    const hlY = Math.round(height * 0.215);
     const R = Math.min(166, (width - 84) * 0.44, height - hlY - 66);
     const D = R / radiusRatio;
 
@@ -2762,6 +2918,17 @@ function mountAnimation(container) {
     const sp = { x: cv.x, y: hlY + D };
     const vp45 = { x: cv.x + D * tanBis, y: hlY };
     const mid = { x: midX, y: hlY };
+
+    // Steps 1 & 2: 3D Station Point & 90° Horizon Hinge Fold
+    if (stepIdx <= 1) {
+      render3DHinge(ctx, width, height, palette, stepIdx, rawP, {
+        cBlue, cAmber, cCyan, cHorizon, cInk, hlY, R, D, midX, cv,
+      });
+      return;
+    }
+
+    // Steps 3..7 map cleanly onto flat paper stages 1..5 (Horizon, CV, SP already established!)
+    const flatStep = stepIdx - 1; // 1..5
 
     // Unit vectors from SP toward VP-Left, VP-Right, and VP-45°
     const lenL = Math.hypot(vpLeft.x - sp.x, vpLeft.y - sp.y);
@@ -2778,63 +2945,43 @@ function mountAnimation(container) {
       y: hlY + ((H_eye - pt.y) / pt.z) * D,
     });
 
-    const stepProg = (idx) => (stepIdx > idx ? 1 : stepIdx === idx ? rawP : 0);
-    const p0 = stepProg(0);
+    const stepProg = (idx) => (flatStep > idx ? 1 : flatStep === idx ? rawP : 0);
+    const p0 = 1; // Horizon, CV, and folded-down SP are already in place
     const p1 = stepProg(1);
     const p2 = stepProg(2);
     const p3 = stepProg(3);
     const p4 = stepProg(4);
     const p5 = stepProg(5);
 
-    // Gently fade scaffolding lines in Step 6 so the true 3D cube takes center stage
-    const scaffoldDim = stepIdx === 5 ? 1 - 0.52 * easeOutCubic(subProgress(p5, 0.0, 0.35)) : 1;
+    // Gently fade scaffolding lines in final step so the cube stands out clearly
+    const scaffoldDim = flatStep === 5 ? 1 - 0.52 * easeOutCubic(subProgress(p5, 0.0, 0.35)) : 1;
 
     // ==================================================================
-    // STEP 1: Horizon Line, CV, Plumb Line & Folded-Down Station Point
+    // BASE: Horizon Line, CV, Plumb Line & Folded-Down Station Point
     // ==================================================================
-    const hlP = easeInOutCubic(subProgress(p0, 0.0, 0.42));
-    const cvA = easeOutCubic(subProgress(p0, 0.30, 0.55));
-    const plumbP = easeOutCubic(subProgress(p0, 0.42, 0.85));
-    const spA = easeOutCubic(subProgress(p0, 0.72, 1.0));
+    const hlP = 1;
+    const cvA = 1;
+    const plumbP = 1;
+    const spA = 1;
 
-    // Horizon Line across upper third
-    if (hlP > 0.01) {
-      drawAnimatedLine(ctx, 16, hlY, width - 16, hlY, hlP, cHorizon, {
-        width: 2,
-        dash: [8, 5],
-        showNib: stepIdx === 0 && hlP < 0.99,
-      });
-      if (hlP > 0.75) {
-        const lblA = easeOutCubic(subProgress(hlP, 0.75, 1));
-        drawHorizonTag(ctx, width - 16, hlY + 17, 'Horizon', cHorizon, palette, lblA, {
-          align: 'right',
-        });
-      }
-    }
+    drawAnimatedLine(ctx, 16, hlY, width - 16, hlY, hlP, cHorizon, {
+      width: 2,
+      dash: [8, 5],
+      showNib: false,
+    });
+    drawHorizonTag(ctx, width - 16, hlY + 17, 'Horizon', cHorizon, palette, 1, {
+      align: 'right',
+    });
 
-    // Vertical plumb line from CV straight down to SP + 90° square at CV
-    if (plumbP > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = scaffoldDim;
-      drawAnimatedLine(ctx, cv.x, cv.y, sp.x, sp.y, plumbP, cCyan, {
-        width: 1.7,
-        dash: [5, 4],
-        showNib: stepIdx === 0 && plumbP < 0.99,
-      });
-      if (plumbP > 0.28) {
-        drawRightAngleMark(
-          ctx,
-          cv.x,
-          cv.y,
-          { x: 1, y: 0 },
-          { x: 0, y: 1 },
-          10,
-          cCyan,
-          easeOutCubic(subProgress(plumbP, 0.28, 0.65)) * scaffoldDim
-        );
-      }
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.globalAlpha = scaffoldDim;
+    drawAnimatedLine(ctx, cv.x, cv.y, sp.x, sp.y, plumbP, cCyan, {
+      width: 1.7,
+      dash: [5, 4],
+      showNib: false,
+    });
+    drawRightAngleMark(ctx, cv.x, cv.y, { x: 1, y: 0 }, { x: 0, y: 1 }, 10, cCyan, scaffoldDim);
+    ctx.restore();
 
     // ==================================================================
     // STEP 4: Thales' Semicircle (drawn behind sight rays & cube)
@@ -2863,7 +3010,7 @@ function mountAnimation(container) {
       drawAnimatedArc(ctx, mid.x, mid.y, R, Math.PI, 0, arcP, cCyan, {
         width: 2.2,
         dash: [6, 4],
-        showCompassArm: stepIdx === 3 && arcP < 0.99,
+        showCompassArm: flatStep === 3 && arcP < 0.99,
         armColor: cCyan,
       });
       ctx.restore();
@@ -2871,7 +3018,7 @@ function mountAnimation(container) {
       // Luminous pulse right as the Thales semicircle glides directly through SP!
       // SP sits at progress t_sp = (2 * alpha) / Math.PI = 1/3 along the semicircle.
       const tSP = (2 * alpha) / Math.PI;
-      if (stepIdx === 3 && arcP > tSP && arcP < tSP + 0.34) {
+      if (flatStep === 3 && arcP > tSP && arcP < tSP + 0.34) {
         const pulse = (arcP - tSP) / 0.34;
         ctx.save();
         ctx.beginPath();
@@ -2914,7 +3061,7 @@ function mountAnimation(container) {
       ctx.globalAlpha = scaffoldDim;
       drawAnimatedLine(ctx, vpLeft.x, vpLeft.y, sp.x, sp.y, rayLP, cBlue, {
         width: 2.2,
-        showNib: stepIdx === 1 && rayLP < 0.99,
+        showNib: flatStep === 1 && rayLP < 0.99,
       });
       ctx.restore();
     }
@@ -2927,7 +3074,7 @@ function mountAnimation(container) {
       const rayRP = easeOutCubic(subProgress(p2, 0.26, 0.88));
 
       // Translucent drafting set-square briefly snapping into SP during Step 3
-      if (stepIdx === 2) {
+      if (flatStep === 2) {
         const fadeOut = 1 - easeOutCubic(subProgress(p2, 0.62, 1.0));
         drawSetSquareSnap(ctx, sp.x, sp.y, uL, uR, 34 * sqSnapP, cAmber, palette, sqSnapP * fadeOut);
       }
@@ -2941,7 +3088,7 @@ function mountAnimation(container) {
       drawAnimatedRay(ctx, sp.x, sp.y, vpRight.x, vpRight.y, rayRP, cAmber, {
         width: 2.2,
         dash: null,
-        pierceRipple: stepIdx === 2,
+        pierceRipple: flatStep === 2,
         arrowSize: 8,
       });
       ctx.restore();
@@ -2949,7 +3096,7 @@ function mountAnimation(container) {
       // Subtle "90°" pill tucked inside the corner (fades slightly when bisector splits it into 45° | 45°)
       const deg90A =
         easeOutCubic(subProgress(p2, 0.22, 0.55)) *
-        (stepIdx >= 4 ? 1 - easeOutCubic(subProgress(p4, 0.05, 0.35)) : 1);
+        (flatStep >= 4 ? 1 - easeOutCubic(subProgress(p4, 0.05, 0.35)) : 1);
       if (deg90A > 0.02) {
         const bx = sp.x + (uL.x + uR.x) * 24;
         const by = sp.y + (uL.y + uR.y) * 24;
@@ -2980,7 +3127,7 @@ function mountAnimation(container) {
         ctx.stroke();
 
         // Crisp 12px "45°" labels on each half (shown clearly in Step 5, dimmed in Step 6)
-        const lbl45A = arcSplitP * (stepIdx === 5 ? 0.35 : 0.95);
+        const lbl45A = arcSplitP * (flatStep === 5 ? 0.35 : 0.95);
         ctx.globalAlpha = lbl45A;
         ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillStyle = cGreen;
@@ -2998,7 +3145,7 @@ function mountAnimation(container) {
       drawAnimatedRay(ctx, sp.x, sp.y, vp45.x, vp45.y, bisRayP, cGreen, {
         width: 2.1,
         dash: [6, 4],
-        pierceRipple: stepIdx === 4,
+        pierceRipple: flatStep === 4,
         arrowSize: 7,
       });
       ctx.restore();
@@ -3042,7 +3189,7 @@ function mountAnimation(container) {
         // Solid ground edge A -> B and guide ray B -> VP-Right
         drawAnimatedLine(ctx, A.x, A.y, B.x, B.y, pGroundRays, cInk, {
           width: 2.2,
-          showNib: stepIdx === 5 && pGroundRays < 0.99,
+          showNib: flatStep === 5 && pGroundRays < 0.99,
         });
         const pBRay = easeOutCubic(subProgress(p5, 0.12, 0.28));
         drawAnimatedLine(ctx, B.x, B.y, vpRight.x, vpRight.y, pBRay, cAmber, {
@@ -3164,7 +3311,7 @@ function mountAnimation(container) {
         // Crisp foreground verticals A->At, B->Bt, C->Ct
         drawAnimatedLine(ctx, A.x, A.y, At.x, At.y, pVerticals, cInk, {
           width: 2.6,
-          showNib: stepIdx === 5 && pVerticals < 0.99,
+          showNib: flatStep === 5 && pVerticals < 0.99,
         });
         drawAnimatedLine(ctx, B.x, B.y, Bt.x, Bt.y, pVerticals, cInk, {
           width: 2.3,
@@ -3193,7 +3340,7 @@ function mountAnimation(container) {
 
         drawAnimatedLine(ctx, At.x, At.y, Bt.x, Bt.y, pRoof, cInk, {
           width: 2.4,
-          showNib: stepIdx === 5 && pRoof < 0.99,
+          showNib: flatStep === 5 && pRoof < 0.99,
         });
         drawAnimatedLine(ctx, At.x, At.y, Ct.x, Ct.y, pRoof, cInk, {
           width: 2.4,
