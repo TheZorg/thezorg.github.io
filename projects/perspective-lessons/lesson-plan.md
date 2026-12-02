@@ -17,11 +17,11 @@ Every construction in the course rests on one physical model: an observer's eye 
 
 ---
 
-## Lesson 2 — Right angles, true cubes, and the station point semicircle
+## Lesson 2 — Right angles, true cubes, and the station point
 
-**Idea:** The angle between two horizontal directions in 3D equals the angle between their rays at the station point. Two horizontal vanishing points form a true 90-degree corner if and only if they meet at a right angle at the folded-down station point, which means a semicircle connecting them passes directly through the station point. Bisecting that right angle locates the 45-degree diagonal vanishing point needed to cut a true square.
+**Idea:** The station point (from surveying and architectural drafting: the fixed spot where the viewer stands) sits in 3D space straight out in front of the glass picture plane, opposite the center of vision. To measure the 90-degree angle between two horizontal sight rays on flat paper, we hinge the horizontal eye-level plane 90 degrees downward along the horizon line until it lies flat on the page—putting SP directly below CV while preserving every length and angle. Two horizontal vanishing points form a true 90-degree corner if and only if a semicircle connecting them passes through SP; bisecting that right angle locates the 45-degree diagonal vanishing point needed to cut a true square.
 
-- **Animated diagram:** Folding down the station point, forming a 90-degree corner to locate the second vanishing point, sweeping Thales' semicircle, bisecting to 45 degrees, cutting a square base, and raising a cube.
+- **Animated diagram:** Viewing the real 3D station point in front of the glass, folding the horizontal eye-level plane 90 degrees downward along the horizon onto the flat sheet, forming a 90-degree corner to locate VP-Right, sweeping Thales' semicircle, bisecting to 45 degrees, cutting a square base, and raising a cube.
 - **Interactive exploration:** Dragging vanishing points with and without the 90-degree lock to see rhombic shear, plus tilting the picture plane to reveal the third orthogonal vanishing point.
 - **Guided exercise:** *The Precision Lantern Pavilion* — constructing an accurate cube plinth and a 45-degree rotated upper lantern tier.
 - **Stretch goals:** Interlock two rotated cubes on one ground plane; construct a tilted three-vanishing-point view and verify that its altitudes meet at the center of vision; draw three equal cubes across different horizontal positions.
