@@ -1,16 +1,166 @@
----
-layout: default
-title: Zorg
----
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheZorg — Workshop &amp; HTML Projects</title>
+  <meta
+    name="description"
+    content="An index of self-contained HTML projects, interactive geometry lessons, and browser experiments by Fabien (TheZorg)."
+  />
 
-<div id="home">
-  <h1>Blog Posts</h1>
-  <ul class="posts">
-    {% for post in site.posts %}
-    <li>
-    <span>{{ post.date | date_to_string }}</span> &raquo; <h1><a href="{{ post.url }}">{{ post.title }}</a></h1>
-    <div class="excerpt">{{ post.excerpt }}<a href="{{ post.url }}">Continue reading...</a></div>
-    </li>
-    {% endfor %}
-  </ul>
-</div>
+  <!-- Crisp geometric favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318191d'/%3E%3Cpath d='M16 6L26 11.5V21.5L16 27L6 21.5V11.5L16 6Z' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 16.5V27M16 16.5L26 11.5M16 16.5L6 11.5' fill='none' stroke='%23eceef2' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Apply saved or preferred theme prior to first paint -->
+  <script>
+    (function () {
+      try {
+        var saved =
+          localStorage.getItem('thezorg_theme_v1') ||
+          localStorage.getItem('perspective_theme_v1');
+        var prefersDark =
+          window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = saved ? saved === 'dark' : prefersDark;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (_) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell">
+      <nav class="nav-bar" aria-label="Primary">
+        <a class="wordmark" href="./">
+          <span class="wordmark-name">Zorg</span>
+          <span class="wordmark-sub">thezorg.github.io</span>
+        </a>
+
+        <div class="nav-actions">
+          <a
+            class="nav-link"
+            href="https://github.com/TheZorg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+          <button
+            id="theme-toggle"
+            class="theme-btn"
+            type="button"
+            aria-label="Toggle color theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" style="display: none;">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="theme-label">Dark</span>
+          </button>
+        </div>
+      </nav>
+
+      <section class="hero" aria-labelledby="hero-heading">
+        <p class="hero-eyebrow">Workshop · HTML Inventory</p>
+        <h1 id="hero-heading" class="hero-title">
+          Little HTML projects &amp; <em>interactive experiments</em>.
+        </h1>
+        <p class="hero-lead">
+          A growing shelf of self-contained browser tools, visual studies, and
+          things I’m tinkering with — published directly to the web.
+        </p>
+      </section>
+    </div>
+  </header>
+
+  <main>
+    <div class="shell">
+      <section aria-label="Project inventory">
+        <div class="catalog-header">
+          <div class="catalog-meta">
+            <span class="catalog-label">Index</span>
+            <span id="catalog-count" class="catalog-count">01 project</span>
+          </div>
+
+          <div id="catalog-controls" class="catalog-controls" hidden>
+            <input
+              id="project-search"
+              class="search-input"
+              type="search"
+              placeholder="Filter projects..."
+              aria-label="Filter projects"
+            />
+            <div id="tag-filters" class="tag-filters" role="group" aria-label="Filter by tag"></div>
+          </div>
+        </div>
+
+        <div id="project-list" class="project-list">
+          <noscript>
+            <article class="project-entry">
+              <div class="entry-body">
+                <span class="entry-index">01 / DEC 2026</span>
+                <h2 class="entry-title">
+                  <a href="./projects/perspective-lessons/">
+                    Perspective — Interactive Visual Geometry Lessons
+                  </a>
+                </h2>
+                <p class="entry-description">
+                  Seven progressive, interactive lessons on perspective drawing taught through visual geometry rather than formulas.
+                </p>
+                <div class="entry-actions">
+                  <a class="btn-primary" href="./projects/perspective-lessons/">Open project &rarr;</a>
+                </div>
+              </div>
+            </article>
+          </noscript>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-inner">
+        <span>Fabien · TheZorg</span>
+        <div class="footer-links">
+          <a
+            href="https://github.com/TheZorg/thezorg.github.io"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repository
+          </a>
+          <a
+            href="https://github.com/TheZorg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./projects.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
